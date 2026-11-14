@@ -1,0 +1,9 @@
+[package]
+name = "imp"
+version = "1.0.0"
+edition = "2021"
+description = "Stanford CS144 lab assignments -- Rust port of the official C++ skeleton"
+
+# The speed tests mirror the C++ `speed` target, which compiles the student
+# code with -O2 and NDEBUG.  Run them with:
+#     cargo test --release byte_stream_speed_test -- --ignored
