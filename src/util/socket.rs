@@ -81,6 +81,29 @@ impl Address {
         self.port
     }
 
+    /// The resolved socket address.
+    pub fn to_socket_addr(&self) -> SocketAddr {
+        self.sock_addr
+    }
+
+    /// Construct from a resolved socket address.
+    pub fn from_socket_addr(sock_addr: SocketAddr) -> Address {
+        Address {
+            ip: sock_addr.ip().to_string(),
+            port: sock_addr.port(),
+            sock_addr,
+        }
+    }
+
+    /// The same address, with a different port.
+    pub fn with_port(&self, port: u16) -> Address {
+        Address {
+            ip: self.ip.clone(),
+            port,
+            sock_addr: SocketAddr::new(self.sock_addr.ip(), port),
+        }
+    }
+
     /// Numeric IP address as an integer (i.e., in host byte order: the first
     /// octet of the dotted-quad is the most significant byte).
     pub fn ipv4_numeric(&self) -> u32 {

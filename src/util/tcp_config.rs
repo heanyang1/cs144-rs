@@ -1,6 +1,34 @@
 //! Config for the TCP sender and receiver (port of `util/tcp_config.hh`).
 
+use crate::util::socket::Address;
 use crate::wrapping_integers::Wrap32;
+
+/// Config for classes derived from FdAdapter (port of
+/// `FdAdapterConfig` from `util/tcp_config.hh`): the "multiplexing"
+/// information for a connection -- the virtual addresses and ports of each
+/// end, plus the loss rates used by `LossyFdAdapter`.
+#[derive(Clone, Debug)]
+pub struct FdAdapterConfig {
+    /// Source address and port.
+    pub source: Address,
+    /// Destination address and port.
+    pub destination: Address,
+    /// Downlink loss rate (for LossyFdAdapter).
+    pub loss_rate_dn: u16,
+    /// Uplink loss rate (for LossyFdAdapter).
+    pub loss_rate_up: u16,
+}
+
+impl Default for FdAdapterConfig {
+    fn default() -> FdAdapterConfig {
+        FdAdapterConfig {
+            source: Address::from_ipv4_numeric(0),
+            destination: Address::from_ipv4_numeric(0),
+            loss_rate_dn: 0,
+            loss_rate_up: 0,
+        }
+    }
+}
 
 /// Config for TCP sender and receiver.
 #[derive(Clone, Debug)]

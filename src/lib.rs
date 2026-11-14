@@ -17,8 +17,10 @@
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
 
+pub mod bidirectional_stream_copy;
 pub mod byte_stream;
 pub mod byte_stream_helpers;
+pub mod ethernet_over_udp;
 pub mod network_interface;
 pub mod reassembler;
 pub mod router;
