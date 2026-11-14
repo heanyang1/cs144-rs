@@ -62,14 +62,10 @@ impl TcpOverIpCore {
         // address as our own source) in reply?
         if self.listening {
             if tcp_seg.message.sender.SYN && !tcp_seg.message.sender.RST {
-                self.cfg.source = address_from_numeric_with_port(
-                    ip_dgram.header.dst,
-                    self.cfg.source.port(),
-                );
-                self.cfg.destination = address_from_numeric_with_port(
-                    ip_dgram.header.src,
-                    tcp_seg.udinfo.src_port,
-                );
+                self.cfg.source =
+                    address_from_numeric_with_port(ip_dgram.header.dst, self.cfg.source.port());
+                self.cfg.destination =
+                    address_from_numeric_with_port(ip_dgram.header.src, tcp_seg.udinfo.src_port);
                 self.listening = false;
             } else {
                 return None;
@@ -273,7 +269,6 @@ impl DatagramAdapter for TCPOverIPv4OverTunFdAdapter {
         &mut self.core.cfg
     }
 }
-
 
 impl<A: DatagramAdapter> DatagramAdapter for LossyFdAdapter<A> {
     fn fd(&mut self) -> SharedFd {

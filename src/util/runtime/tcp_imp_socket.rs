@@ -134,7 +134,15 @@ impl<A: DatagramAdapter> TcpThreadState<A> {
                 let tcp = tcp.clone();
                 move || matches!(tcp.lock().unwrap().as_ref(), Some(t) if t.active())
             };
-            self.eventloop.add_fd_rule(self.category, fd, Direction::In, callback, interest, || {}, || {});
+            self.eventloop.add_fd_rule(
+                self.category,
+                fd,
+                Direction::In,
+                callback,
+                interest,
+                || {},
+                || {},
+            );
         }
 
         // rule 2: read from the stream socket into the outbound byte stream
@@ -223,7 +231,15 @@ impl<A: DatagramAdapter> TcpThreadState<A> {
                     }
                 }
             };
-            self.eventloop.add_fd_rule(self.category, fd, Direction::In, callback, interest, cancel, on_error);
+            self.eventloop.add_fd_rule(
+                self.category,
+                fd,
+                Direction::In,
+                callback,
+                interest,
+                cancel,
+                on_error,
+            );
         }
 
         // rule 3: write the reassembled inbound bytes back to the application
@@ -258,7 +274,11 @@ impl<A: DatagramAdapter> TcpThreadState<A> {
                             eprintln!(
                                 "DEBUG: imp inbound stream from {} finished{}",
                                 adapter.lock().unwrap().config().destination,
-                                if inbound.has_error() { " uncleanly." } else { " cleanly." }
+                                if inbound.has_error() {
+                                    " uncleanly."
+                                } else {
+                                    " cleanly."
+                                }
                             );
                         }
                     }
@@ -286,7 +306,15 @@ impl<A: DatagramAdapter> TcpThreadState<A> {
                     }
                 }
             };
-            self.eventloop.add_fd_rule(self.category, fd, Direction::Out, callback, interest, || {}, on_error);
+            self.eventloop.add_fd_rule(
+                self.category,
+                fd,
+                Direction::Out,
+                callback,
+                interest,
+                || {},
+                on_error,
+            );
         }
     }
 
@@ -324,7 +352,11 @@ impl<A: DatagramAdapter> TcpThreadState<A> {
             if !t.active() {
                 eprintln!(
                     "DEBUG: imp TCP connection finished{}",
-                    if t.receiver().reassembler().stream().has_error() { " uncleanly." } else { " cleanly." }
+                    if t.receiver().reassembler().stream().has_error() {
+                        " uncleanly."
+                    } else {
+                        " cleanly."
+                    }
                 );
             }
         }
@@ -603,7 +635,6 @@ impl CS144TCPSocket {
     }
 }
 
-
 impl CS144TCPSocket {
     pub fn wait_until_closed(&mut self) {
         self.inner.wait_until_closed()
@@ -639,4 +670,3 @@ impl CS144TCPSocket {
         self.inner.peer_address()
     }
 }
-

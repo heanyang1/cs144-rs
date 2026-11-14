@@ -64,13 +64,19 @@ pub struct RuleHandle {
 
 impl RuleHandle {
     pub fn cancel(&self) {
-        self.cancel_flag.store(true, std::sync::atomic::Ordering::SeqCst);
+        self.cancel_flag
+            .store(true, std::sync::atomic::Ordering::SeqCst);
     }
 }
 
 fn new_handle() -> (RuleHandle, Arc<AtomicBool>) {
     let flag = Arc::new(AtomicBool::new(false));
-    (RuleHandle { cancel_flag: flag.clone() }, flag)
+    (
+        RuleHandle {
+            cancel_flag: flag.clone(),
+        },
+        flag,
+    )
 }
 
 /// Waits for events on file descriptors and executes corresponding callbacks.
@@ -152,11 +158,15 @@ impl EventLoop {
         // first, handle the non-file-descriptor-related rules
         {
             // remove rules that were cancelled since the last iteration
-            self.non_fd_rules.retain(|r| !r.cancel_flag.load(std::sync::atomic::Ordering::SeqCst));
+            self.non_fd_rules
+                .retain(|r| !r.cancel_flag.load(std::sync::atomic::Ordering::SeqCst));
 
             let categories = self.categories.clone();
             let category_name = |id: usize| -> String {
-                categories.get(id).cloned().unwrap_or_else(|| "unknown category".to_string())
+                categories
+                    .get(id)
+                    .cloned()
+                    .unwrap_or_else(|| "unknown category".to_string())
             };
             for rule in &mut self.non_fd_rules {
                 let mut rule_fired = false;
@@ -245,7 +255,10 @@ impl EventLoop {
         // go through the poll results
         let categories = self.categories.clone();
         let category_name = |id: usize| -> String {
-            categories.get(id).cloned().unwrap_or_else(|| "unknown category".to_string())
+            categories
+                .get(id)
+                .cloned()
+                .unwrap_or_else(|| "unknown category".to_string())
         };
         for (idx, rule) in self.fd_rules.iter_mut().enumerate() {
             let this_pollfd = pollfds[idx];
@@ -279,7 +292,8 @@ impl EventLoop {
 
                 (rule.error)();
                 (rule.cancel)();
-                rule.cancel_flag.store(true, std::sync::atomic::Ordering::SeqCst);
+                rule.cancel_flag
+                    .store(true, std::sync::atomic::Ordering::SeqCst);
                 continue;
             }
 
@@ -293,7 +307,8 @@ impl EventLoop {
                 // it will not be writable again. additionally, consider fd
                 // defunct if the rule will only query for Direction::Out
                 (rule.cancel)();
-                rule.cancel_flag.store(true, std::sync::atomic::Ordering::SeqCst);
+                rule.cancel_flag
+                    .store(true, std::sync::atomic::Ordering::SeqCst);
                 continue;
             }
 
@@ -323,7 +338,8 @@ impl EventLoop {
         }
 
         // remove rules cancelled during this pass
-        self.fd_rules.retain(|r| !r.cancel_flag.load(std::sync::atomic::Ordering::SeqCst));
+        self.fd_rules
+            .retain(|r| !r.cancel_flag.load(std::sync::atomic::Ordering::SeqCst));
         Result::Success
     }
 }

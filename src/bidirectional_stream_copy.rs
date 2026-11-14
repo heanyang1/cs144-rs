@@ -3,14 +3,14 @@
 //!
 //! Provided code -- you should not need to modify anything in this module.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use crate::byte_stream::{ByteStream, Reader as _, Writer as _};
 use crate::util::runtime::eventloop::{Direction, EventLoop};
-use crate::util::runtime::EventLoopResult;
 use crate::util::runtime::fd::SharedFd;
+use crate::util::runtime::EventLoopResult;
 
 /// Anything that behaves like a connected stream socket for the purposes of
 /// the demo applications: kernel TCP sockets and CS144 `TCPImpSocket`s both
@@ -174,7 +174,15 @@ where
                 inbound.lock().unwrap().set_error();
             }
         };
-        eventloop.add_fd_rule(category, fd, Direction::In, callback, interest, cancel, on_error);
+        eventloop.add_fd_rule(
+            category,
+            fd,
+            Direction::In,
+            callback,
+            interest,
+            cancel,
+            on_error,
+        );
     }
 
     // rule 2: read from the outbound byte stream into the socket
@@ -232,7 +240,15 @@ where
                 inbound.lock().unwrap().set_error();
             }
         };
-        eventloop.add_fd_rule(category, fd, Direction::Out, callback, interest, cancel, on_error);
+        eventloop.add_fd_rule(
+            category,
+            fd,
+            Direction::Out,
+            callback,
+            interest,
+            cancel,
+            on_error,
+        );
     }
 
     // rule 3: read from the socket into the inbound byte stream
@@ -288,7 +304,15 @@ where
                 inbound.lock().unwrap().set_error();
             }
         };
-        eventloop.add_fd_rule(category, fd, Direction::In, callback, interest, cancel, on_error);
+        eventloop.add_fd_rule(
+            category,
+            fd,
+            Direction::In,
+            callback,
+            interest,
+            cancel,
+            on_error,
+        );
     }
 
     // rule 4: read from the inbound byte stream into stdout
@@ -347,7 +371,15 @@ where
                 inbound.lock().unwrap().set_error();
             }
         };
-        eventloop.add_fd_rule(category, fd, Direction::Out, callback, interest, cancel, on_error);
+        eventloop.add_fd_rule(
+            category,
+            fd,
+            Direction::Out,
+            callback,
+            interest,
+            cancel,
+            on_error,
+        );
     }
 
     // loop until completion

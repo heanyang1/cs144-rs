@@ -37,14 +37,23 @@ pub struct UnixStreamSocket {
 pub fn socket_pair() -> io::Result<(UnixStreamSocket, UnixStreamSocket)> {
     let mut fds: [RawFd; 2] = [0; 2];
     if unsafe {
-        os::socketpair(os::AF_UNIX, os::SOCK_STREAM | os::SOCK_CLOEXEC, 0, fds.as_mut_ptr())
+        os::socketpair(
+            os::AF_UNIX,
+            os::SOCK_STREAM | os::SOCK_CLOEXEC,
+            0,
+            fds.as_mut_ptr(),
+        )
     } < 0
     {
         return Err(last_error());
     }
     Ok((
-        UnixStreamSocket { fd: SharedFd::from_raw_fd(fds[0]) },
-        UnixStreamSocket { fd: SharedFd::from_raw_fd(fds[1]) },
+        UnixStreamSocket {
+            fd: SharedFd::from_raw_fd(fds[0]),
+        },
+        UnixStreamSocket {
+            fd: SharedFd::from_raw_fd(fds[1]),
+        },
     ))
 }
 
@@ -55,14 +64,20 @@ impl TcpSocket {
         if fd < 0 {
             return Err(last_error());
         }
-        Ok(TcpSocket { fd: SharedFd::from_raw_fd(fd) })
+        Ok(TcpSocket {
+            fd: SharedFd::from_raw_fd(fd),
+        })
     }
 
     /// Bind the socket to a local address.
     pub fn bind(&self, address: &Address) -> io::Result<()> {
         let sa = os::sockaddr_in::from_addr(&address.to_socket_addr());
         if unsafe {
-            os::bind(self.fd.fd_num(), &sa, std::mem::size_of::<os::sockaddr_in>() as os::socklen_t)
+            os::bind(
+                self.fd.fd_num(),
+                &sa,
+                std::mem::size_of::<os::sockaddr_in>() as os::socklen_t,
+            )
         } < 0
         {
             return Err(last_error());
@@ -73,7 +88,8 @@ impl TcpSocket {
     /// Allow the local address to be reused sooner (SO_REUSEADDR).
     pub fn set_reuseaddr(&self) -> io::Result<()> {
         let one: i32 = 1;
-        if unsafe { os::setsockopt(self.fd.fd_num(), os::SOL_SOCKET, os::SO_REUSEADDR, &one, 4) } < 0
+        if unsafe { os::setsockopt(self.fd.fd_num(), os::SOL_SOCKET, os::SO_REUSEADDR, &one, 4) }
+            < 0
         {
             return Err(last_error());
         }
@@ -91,20 +107,25 @@ impl TcpSocket {
     /// Accept a new incoming connection.
     pub fn accept(&self) -> io::Result<TcpSocket> {
         let mut peer: os::sockaddr_storage = Default::default();
-        let mut len: os::socklen_t =
-            std::mem::size_of::<os::sockaddr_storage>() as os::socklen_t;
+        let mut len: os::socklen_t = std::mem::size_of::<os::sockaddr_storage>() as os::socklen_t;
         let fd = unsafe { os::accept(self.fd.fd_num(), &mut peer, &mut len) };
         if fd < 0 {
             return Err(last_error());
         }
-        Ok(TcpSocket { fd: SharedFd::from_raw_fd(fd) })
+        Ok(TcpSocket {
+            fd: SharedFd::from_raw_fd(fd),
+        })
     }
 
     /// Connect the socket to a peer address.
     pub fn connect(&self, address: &Address) -> io::Result<()> {
         let sa = os::sockaddr_in::from_addr(&address.to_socket_addr());
         if unsafe {
-            os::connect(self.fd.fd_num(), &sa, std::mem::size_of::<os::sockaddr_in>() as os::socklen_t)
+            os::connect(
+                self.fd.fd_num(),
+                &sa,
+                std::mem::size_of::<os::sockaddr_in>() as os::socklen_t,
+            )
         } < 0
         {
             return Err(last_error());
@@ -124,8 +145,7 @@ impl TcpSocket {
 
     fn get_address(&self, peer: bool) -> io::Result<Address> {
         let mut addr: os::sockaddr_storage = Default::default();
-        let mut len: os::socklen_t =
-            std::mem::size_of::<os::sockaddr_storage>() as os::socklen_t;
+        let mut len: os::socklen_t = std::mem::size_of::<os::sockaddr_storage>() as os::socklen_t;
         let ret = unsafe {
             if peer {
                 os::getpeername(self.fd.fd_num(), &mut addr, &mut len)
@@ -136,7 +156,9 @@ impl TcpSocket {
         if ret < 0 {
             return Err(last_error());
         }
-        Ok(Address::from_socket_addr(os::sockaddr_storage_to_addr(&addr)?))
+        Ok(Address::from_socket_addr(os::sockaddr_storage_to_addr(
+            &addr,
+        )?))
     }
 
     /// Shut down part of the connection (`SHUT_RD`/`SHUT_WR`/`SHUT_RDWR`).
@@ -179,14 +201,20 @@ impl UdpSocket {
         if fd < 0 {
             return Err(last_error());
         }
-        Ok(UdpSocket { fd: SharedFd::from_raw_fd(fd) })
+        Ok(UdpSocket {
+            fd: SharedFd::from_raw_fd(fd),
+        })
     }
 
     /// Bind the socket to a local address.
     pub fn bind(&self, address: &Address) -> io::Result<()> {
         let sa = os::sockaddr_in::from_addr(&address.to_socket_addr());
         if unsafe {
-            os::bind(self.fd.fd_num(), &sa, std::mem::size_of::<os::sockaddr_in>() as os::socklen_t)
+            os::bind(
+                self.fd.fd_num(),
+                &sa,
+                std::mem::size_of::<os::sockaddr_in>() as os::socklen_t,
+            )
         } < 0
         {
             return Err(last_error());
@@ -197,13 +225,24 @@ impl UdpSocket {
     /// Receive one datagram into `buffer`, returning the sender's address.
     /// (One `recvfrom(2)`; if `buffer` is empty, up to 64 KiB is read.)
     pub fn recv(&self, buffer: &mut Vec<u8>) -> io::Result<Address> {
-        let want = if buffer.is_empty() { 65536 } else { buffer.len() };
+        let want = if buffer.is_empty() {
+            65536
+        } else {
+            buffer.len()
+        };
         let mut tmp = vec![0u8; want];
         let mut src: os::sockaddr_storage = Default::default();
         let mut src_len: os::socklen_t =
             std::mem::size_of::<os::sockaddr_storage>() as os::socklen_t;
         let n = unsafe {
-            os::recvfrom(self.fd.fd_num(), tmp.as_mut_ptr(), want, 0, &mut src, &mut src_len)
+            os::recvfrom(
+                self.fd.fd_num(),
+                tmp.as_mut_ptr(),
+                want,
+                0,
+                &mut src,
+                &mut src_len,
+            )
         };
         if n < 0 {
             let err = last_error();
@@ -215,7 +254,9 @@ impl UdpSocket {
         }
         tmp.truncate(n as usize);
         *buffer = tmp;
-        Ok(Address::from_socket_addr(os::sockaddr_storage_to_addr(&src)?))
+        Ok(Address::from_socket_addr(os::sockaddr_storage_to_addr(
+            &src,
+        )?))
     }
 
     /// Send a datagram to `destination` (or to the connected peer if `None`).

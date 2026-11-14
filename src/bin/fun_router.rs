@@ -26,8 +26,8 @@ use imp::util::helpers::summary;
 use imp::util::parser::parse;
 use imp::util::random::get_random_engine;
 use imp::util::runtime::eventloop::{Direction, EventLoop};
-use imp::util::runtime::EventLoopResult;
 use imp::util::runtime::timestamp_ms;
+use imp::util::runtime::EventLoopResult;
 use imp::util::socket::Address;
 
 fn random_router_ethernet_address(rd: &mut imp::util::random::Random) -> EthernetAddress {
@@ -56,7 +56,10 @@ fn split_config(config: &str) -> Vec<String> {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
-    let program = args.first().cloned().unwrap_or_else(|| "fun_router".to_string());
+    let program = args
+        .first()
+        .cloned()
+        .unwrap_or_else(|| "fun_router".to_string());
 
     if let Err(e) = program_body(&args) {
         if e == "__usage__" {
@@ -90,13 +93,13 @@ fn program_body(args: &[String]) -> Result<(), String> {
                 if fields.len() != 6 {
                     return Err(format!("could not parse config \"{config}\""));
                 }
-                let (name, virtual_addr, physical_local_port, physical_dest_addr, physical_dest_port) = (
-                    &fields[1],
-                    &fields[2],
-                    &fields[3],
-                    &fields[4],
-                    &fields[5],
-                );
+                let (
+                    name,
+                    virtual_addr,
+                    physical_local_port,
+                    physical_dest_addr,
+                    physical_dest_port,
+                ) = (&fields[1], &fields[2], &fields[3], &fields[4], &fields[5]);
 
                 if iface_name_to_idx.contains_key(name.as_str()) {
                     return Err(format!("duplicate interface name: {name}"));
@@ -107,16 +110,18 @@ fn program_body(args: &[String]) -> Result<(), String> {
                     .map_err(|e| format!("bad physical destination: {e}"))?;
                 let port = EthernetOverUdpPort::new(physical_dest)
                     .map_err(|e| format!("could not create UDP port: {e}"))?;
-                port.bind(&Address::from_ipv4_numeric(0).with_port(
-                    physical_local_port.parse().map_err(|_| "bad local port")?,
-                ))
+                port.bind(
+                    &Address::from_ipv4_numeric(0)
+                        .with_port(physical_local_port.parse().map_err(|_| "bad local port")?),
+                )
                 .map_err(|e| format!("could not bind UDP socket: {e}"))?;
 
                 let interface = NetworkInterface::new(
                     name,
                     port.clone(),
                     random_router_ethernet_address(&mut rd),
-                    Address::new(virtual_addr, "0").map_err(|e| format!("bad virtual address: {e}"))?,
+                    Address::new(virtual_addr, "0")
+                        .map_err(|e| format!("bad virtual address: {e}"))?,
                 );
                 eprintln!(
                     "DEBUG: network interface {} has Ethernet address {}",
@@ -138,7 +143,11 @@ fn program_body(args: &[String]) -> Result<(), String> {
                     .parse()
                     .map_err(|_| format!("bad prefix length \"{}\"", fields[2]))?;
                 let iface_name = &fields[3];
-                let next_hop = fields.get(4).map(|nh| Address::new(nh, "0")).transpose().map_err(|e| format!("bad next hop: {e}"))?;
+                let next_hop = fields
+                    .get(4)
+                    .map(|nh| Address::new(nh, "0"))
+                    .transpose()
+                    .map_err(|e| format!("bad next hop: {e}"))?;
 
                 let Some(&idx) = iface_name_to_idx.get(iface_name) else {
                     return Err(format!("interface not found: {iface_name}"));
@@ -185,9 +194,7 @@ fn program_body(args: &[String]) -> Result<(), String> {
                 let mut frame = EthernetFrame::default();
                 let _ = incoming;
                 if !parse(&mut frame, &payload) {
-                    eprintln!(
-                        "Could not parse user datagram payload as an Ethernet frame"
-                    );
+                    eprintln!("Could not parse user datagram payload as an Ethernet frame");
                     return;
                 }
 

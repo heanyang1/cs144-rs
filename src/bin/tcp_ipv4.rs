@@ -12,13 +12,13 @@
 use std::process::ExitCode;
 use std::sync::{Arc, Mutex};
 
+use imp::bidirectional_stream_copy::bidirectional_stream_copy;
+use imp::util::random::get_random_engine;
 use imp::util::runtime::tcp_imp_socket::TCPImpSocket;
 use imp::util::runtime::tcp_over_ip::{LossyFdAdapter, TCPOverIPv4OverTunFdAdapter};
 use imp::util::runtime::tun::TunFd;
 use imp::util::tcp_config::{FdAdapterConfig, TCPConfig};
-use imp::util::random::get_random_engine;
 use imp::wrapping_integers::Wrap32;
-use imp::bidirectional_stream_copy::bidirectional_stream_copy;
 
 const TUN_DFLT: &str = "tun144";
 const LOCAL_ADDRESS_DFLT: &str = "169.254.144.9";
@@ -163,7 +163,10 @@ fn Address_from(host: &str, port: &str) -> imp::util::socket::Address {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
-    let program = args.first().cloned().unwrap_or_else(|| "tcp_ipv4".to_string());
+    let program = args
+        .first()
+        .cloned()
+        .unwrap_or_else(|| "tcp_ipv4".to_string());
 
     if args.len() < 3 {
         show_usage(&program, Some("ERROR: required arguments are missing."));
@@ -191,17 +194,15 @@ fn main() -> ExitCode {
                  ip tuntap add mode tun user $USER name {}\n   \
                  ip addr add 169.254.144.1 peer {} dev {}\n   \
                  ip link set {} up)",
-                config.tundev,
-                LOCAL_ADDRESS_DFLT,
-                config.tundev,
-                config.tundev
+                config.tundev, LOCAL_ADDRESS_DFLT, config.tundev, config.tundev
             );
             return ExitCode::from(1);
         }
     };
 
-    let mut tcp_socket = TCPImpSocket::new(LossyFdAdapter::new(TCPOverIPv4OverTunFdAdapter::new(tun)))
-        .expect("socketpair");
+    let mut tcp_socket =
+        TCPImpSocket::new(LossyFdAdapter::new(TCPOverIPv4OverTunFdAdapter::new(tun)))
+            .expect("socketpair");
 
     let result = if config.listen {
         tcp_socket.listen_and_accept(config.tcp, config.filter)

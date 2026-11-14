@@ -92,7 +92,11 @@ impl SharedFd {
     /// with nothing available, `buffer` is left empty.
     pub fn read(&self, buffer: &mut Vec<u8>) -> io::Result<()> {
         let orig_len = buffer.len();
-        let want = if orig_len == 0 { READ_BUFFER_SIZE } else { orig_len };
+        let want = if orig_len == 0 {
+            READ_BUFFER_SIZE
+        } else {
+            orig_len
+        };
         let mut tmp = vec![0u8; want];
 
         let bytes_read = unsafe { os::read(self.fd, tmp.as_mut_ptr(), want) };
@@ -122,8 +126,7 @@ impl SharedFd {
     /// Write *from* a buffer; returns the number of bytes actually written
     /// (0 on a non-blocking descriptor that isn't ready).
     pub fn write(&self, buffer: &[u8]) -> io::Result<usize> {
-        let bytes_written =
-            unsafe { os::write(self.fd, buffer.as_ptr(), buffer.len()) };
+        let bytes_written = unsafe { os::write(self.fd, buffer.as_ptr(), buffer.len()) };
         if bytes_written < 0 {
             let err = io::Error::last_os_error();
             if self.internal.lock().unwrap().non_blocking && os::is_would_block(&err) {
@@ -140,10 +143,7 @@ impl SharedFd {
         while !buffer.is_empty() {
             let n = self.write(buffer)?;
             if n == 0 {
-                return Err(io::Error::new(
-                    io::ErrorKind::WriteZero,
-                    "write returned 0",
-                ));
+                return Err(io::Error::new(io::ErrorKind::WriteZero, "write returned 0"));
             }
             buffer = &buffer[n..];
         }

@@ -28,9 +28,9 @@ use imp::util::runtime::fd::SharedFd;
 use imp::util::runtime::tcp_imp_socket::{DatagramAdapter, TCPImpSocket};
 use imp::util::runtime::tcp_over_ip::TcpOverIpCore;
 use imp::util::runtime::timestamp_ms;
+use imp::util::socket::Address;
 use imp::util::tcp_config::{FdAdapterConfig, TCPConfig};
 use imp::util::tcp_segment::TCPMessage;
-use imp::util::socket::Address;
 
 /// "Adapter" that represents TCP, encapsulated in IP, encapsulated in
 /// Ethernet, encapsulated in UDP (port of
@@ -208,7 +208,10 @@ impl TcpOverEthernetOverUdpSocket {
         multiplexer_config.source = self.virtual_src.clone();
         multiplexer_config.destination = virtual_dest.clone();
 
-        self.inner.lock().unwrap().connect(TCPConfig::default(), multiplexer_config)
+        self.inner
+            .lock()
+            .unwrap()
+            .connect(TCPConfig::default(), multiplexer_config)
     }
 
     /// Bind: set the local virtual address/port.
@@ -227,7 +230,10 @@ impl TcpOverEthernetOverUdpSocket {
     fn listen_and_accept(&mut self) -> io::Result<()> {
         let mut multiplexer_config = FdAdapterConfig::default();
         multiplexer_config.source = self.virtual_src.clone();
-        self.inner.lock().unwrap().listen_and_accept(TCPConfig::default(), multiplexer_config)
+        self.inner
+            .lock()
+            .unwrap()
+            .listen_and_accept(TCPConfig::default(), multiplexer_config)
     }
 
     /// The address of the peer.
@@ -319,7 +325,10 @@ fn print_usage(program: &str) {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
-    let program = args.first().cloned().unwrap_or_else(|| "tcp_eth_udp".to_string());
+    let program = args
+        .first()
+        .cloned()
+        .unwrap_or_else(|| "tcp_eth_udp".to_string());
 
     let result = if args.len() == 7 && args[1] == "client" {
         be_client(&args[2], &args[3], &args[4], &args[5], &args[6])

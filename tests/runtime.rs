@@ -98,7 +98,9 @@ fn tcp_native_loopback() {
         .expect("spawn tcp_native");
 
     let mut stdin = child.stdin.take().unwrap();
-    stdin.write_all(b"ping through kernel tcp\n").expect("write stdin");
+    stdin
+        .write_all(b"ping through kernel tcp\n")
+        .expect("write stdin");
     stdin.flush().ok();
     // dropping stdin signals EOF (SHUT_WR)
     drop(stdin);

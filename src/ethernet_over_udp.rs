@@ -110,12 +110,8 @@ pub fn make_interface(
     eth[0] |= 0x02; // "10" in the last two bits marks a private Ethernet address
     eth[0] &= 0xfe;
 
-    let interface = NetworkInterface::new(
-        name,
-        port.clone(),
-        eth,
-        Address::new(virtual_addr, "0")?,
-    );
+    let interface =
+        NetworkInterface::new(name, port.clone(), eth, Address::new(virtual_addr, "0")?);
     Ok((interface, port))
 }
 

@@ -107,8 +107,16 @@ impl TCPSegment {
         } else {
             0
         }) | (if reset { 0b0000_0100u8 } else { 0 })
-            | (if self.message.sender.SYN { 0b0000_0010u8 } else { 0 })
-            | (if self.message.sender.FIN { 0b0000_0001u8 } else { 0 });
+            | (if self.message.sender.SYN {
+                0b0000_0010u8
+            } else {
+                0
+            })
+            | (if self.message.sender.FIN {
+                0b0000_0001u8
+            } else {
+                0
+            });
         serializer.integer(flags);
         serializer.integer(self.message.receiver.window_size);
         serializer.integer(self.udinfo.cksum);

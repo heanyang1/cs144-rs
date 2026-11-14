@@ -104,8 +104,7 @@ impl TCPPeer {
             || !Reader::is_finished(self.sender.reader());
         let receiver_active = !Writer::is_closed(self.receiver.writer());
         let lingering = self.linger_after_streams_finish
-            && self.cumulative_time
-                < self.time_of_last_receipt + 10 * (self.cfg.rt_timeout as u64);
+            && self.cumulative_time < self.time_of_last_receipt + 10 * (self.cfg.rt_timeout as u64);
 
         !any_errors && (sender_active || receiver_active || lingering)
     }
@@ -167,9 +166,7 @@ impl TCPPeer {
 
         // did the inbound stream finish before the outbound stream? if so,
         // no need to linger after the streams finish
-        if Writer::is_closed(self.receiver.writer())
-            && !Reader::is_finished(self.sender.reader())
-        {
+        if Writer::is_closed(self.receiver.writer()) && !Reader::is_finished(self.sender.reader()) {
             self.linger_after_streams_finish = false;
         }
     }

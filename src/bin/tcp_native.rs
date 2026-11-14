@@ -23,7 +23,10 @@ fn show_usage(program: &str) {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
-    let program = args.first().cloned().unwrap_or_else(|| "tcp_native".to_string());
+    let program = args
+        .first()
+        .cloned()
+        .unwrap_or_else(|| "tcp_native".to_string());
 
     if args.len() < 3 || (args[1] == "-l" && args.len() < 4) {
         show_usage(&program);
@@ -66,7 +69,10 @@ fn main() -> ExitCode {
         }
     };
 
-    let peer_name = socket.peer_address().map(|a| a.to_string()).unwrap_or_default();
+    let peer_name = socket
+        .peer_address()
+        .map(|a| a.to_string())
+        .unwrap_or_default();
     let socket = Arc::new(Mutex::new(socket));
     bidirectional_stream_copy(socket, &peer_name);
 

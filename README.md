@@ -162,16 +162,41 @@ Unmet Expectation: The Writer should have had available_capacity = 15, but inste
 Checkpoint 7 ("putting it all together")
 ----------------------------------------
 
-Checkpoint 7 of the C++ skeleton adds no new student code — it provides
-demo applications (`tcp_native`, `tcp_eth_udp`, `ip_raw`, `fun_router`,
-…) that run your completed TCP/IP stack against real servers over a TUN
-device. Those apps depend on the C++ `util/` OS runtime (event loop, TUN
-adapters, raw sockets), which is not part of this Rust port; running them
-requires root and a tun/tap device anyway. To do the checkpoint-7 live
-demo, use the original C++ skeleton (your Rust implementations of each
-component transfer 1:1 if you also want a Rust demo — the ported modules
-here are structured the same way; ask if you'd like the OS runtime ported
-too).
+The checkpoint-7 OS runtime **is ported** and lives in `src/util/runtime/`:
+
+| C++                                    | Rust                                    |
+|----------------------------------------|-----------------------------------------|
+| `util/file_descriptor.{hh,cc}` (parts) | `src/util/runtime/fd.rs` (`SharedFd`)   |
+| `util/eventloop.{hh,cc}`               | `src/util/runtime/eventloop.rs`         |
+| `util/tun.{hh,cc}`                     | `src/util/runtime/tun.rs`               |
+| `util/socket.hh` (bind/listen/accept, UDP, unix) | `src/util/runtime/sockets.rs` |
+| `util/fd_adapter.hh`, `lossy_fd_adapter.hh`, `tcp_over_ip.*`, `tuntap_adapter.*` | `src/util/runtime/tcp_over_ip.rs` |
+| `util/tcp_imp_socket*`                 | `src/util/runtime/tcp_imp_socket.rs`    |
+| `util/tcp_segment.*`, `util/tcp_peer.hh` | `src/util/tcp_segment.rs`, `src/util/tcp_peer.rs` |
+| `apps/bidirectional_stream_copy.*`     | `src/bidirectional_stream_copy.rs`      |
+| `apps/tcp_native.cc`, `ip_raw.cc`, `tcp_ipv4.cc`, `tcp_eth_udp.cc`, `fun_router.cc` | `src/bin/*` (same names) |
+
+Demo applications (`cargo build` produces them all):
+
+- `tcp_native` — kernel TCP + stream copy. **Works now** (verified with a
+  loopback test: `cargo test --test runtime`); once you implement checkpoint
+  0, `cargo test --test runtime -- --include-ignored` runs the end-to-end
+  loopback test as well.
+- `tcp_ipv4` — your full TCP stack over a TUN device (client/server, with
+  optional `-Lu`/`-Ld` packet loss). Requires checkpoints 0-3, root, and a
+  persistent TUN device:
+  `sudo ip tuntap add mode tun user $USER name tun144`,
+  `sudo ip addr add 169.254.144.1 peer 169.254.144.9 dev tun144`,
+  `sudo ip link set tun144 up`.
+- `tcp_eth_udp` — your TCP over your IP over your `NetworkInterface`,
+  encapsulated in UDP datagrams between two real machines. Requires
+  checkpoints 0-5 and a partner running `fun_router`.
+- `fun_router` — your `Router` routing between Ethernet-over-UDP interfaces.
+  Requires checkpoint 6.
+- `ip_raw` — stub, as in the C++ skeleton.
+
+Regression tests for the runtime live in `tests/runtime.rs` (EventLoop
+socketpair roundtrip; tcp_native loopback).
 
 Requirements
 ------------

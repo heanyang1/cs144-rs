@@ -211,17 +211,37 @@ pub fn sockaddr_storage_to_addr(storage: &sockaddr_storage) -> io::Result<Socket
             "unsupported address family",
         ));
     }
-    // for AF_INET, sockaddr_storage's payload begins like sockaddr_in:
-    //   [2..4] = port (network order), [4..8] = address (network order)
-    let port = u16::from_ne_bytes([storage.data[2], storage.data[3]]);
-    let ip = u32::from_ne_bytes([
+    // for AF_INET, sockaddr_storage's payload begins like sockaddr_in
+    // (data starts *after* the 2-byte ss_family field):
+    //   data[0..2] = port (network order), data[2..6] = address (network
+    //   order, most significant octet first)
+    let port = u16::from_be_bytes([storage.data[0], storage.data[1]]);
+    let ip = u32::from_be_bytes([
+        storage.data[2],
+        storage.data[3],
         storage.data[4],
         storage.data[5],
-        storage.data[6],
-        storage.data[7],
     ]);
-    Ok(SocketAddr::V4(SocketAddrV4::new(
-        Ipv4Addr::from(u32::from_be(ip)),
-        u16::from_be(port),
-    )))
+    Ok(SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::from(ip), port)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sockaddr_storage_roundtrip() {
+        let addr: SocketAddr = "127.0.0.1:8080".parse().unwrap();
+        let sa = sockaddr_in::from_addr(&addr);
+        let mut storage = sockaddr_storage::default();
+        storage.ss_family = sa.sin_family;
+        storage.data[..2].copy_from_slice(&sa.sin_port.to_ne_bytes());
+        storage.data[2..6].copy_from_slice(&sa.sin_addr.to_ne_bytes());
+        // (offsets must match the kernel's sockaddr_in-inside-storage layout)
+        assert_eq!(u16::from_be_bytes([storage.data[0], storage.data[1]]), 8080);
+        assert_eq!(
+            sockaddr_storage_to_addr(&storage).unwrap(),
+            "127.0.0.1:8080".parse::<SocketAddr>().unwrap()
+        );
+    }
 }

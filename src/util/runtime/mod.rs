@@ -16,7 +16,7 @@ pub mod tun;
 
 pub use eventloop::{Direction, EventLoop, Result as EventLoopResult, RuleHandle};
 pub use fd::SharedFd;
-pub use sockets::{socket_pair, TcpSocket, UnixStreamSocket, UdpSocket};
+pub use sockets::{socket_pair, TcpSocket, UdpSocket, UnixStreamSocket};
 pub use tcp_imp_socket::{CS144TCPSocket, DatagramAdapter, TCPImpSocket};
 pub use tcp_over_ip::{LossyFdAdapter, TCPOverIPv4OverTunFdAdapter, TcpOverIpCore};
 pub use tun::TunFd;
@@ -25,8 +25,5 @@ pub use tun::TunFd;
 pub fn timestamp_ms() -> u64 {
     use std::time::Instant;
     static ORIGIN: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
-    ORIGIN
-        .get_or_init(Instant::now)
-        .elapsed()
-        .as_millis() as u64
+    ORIGIN.get_or_init(Instant::now).elapsed().as_millis() as u64
 }
