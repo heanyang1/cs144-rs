@@ -12,6 +12,14 @@ These labs are open to the public under the (friendly, but also mandatory)
 condition that to preserve their value as a teaching tool, **solutions not
 be posted publicly by anybody**.
 
+**Following the official assignment instructions?** They work almost
+verbatim with this port — the protocol specifications, tests, speed
+requirements, writeups, and honor code all apply; only the build commands
+and course infrastructure differ. See [`ASSIGNMENTS.md`](ASSIGNMENTS.md) for
+a per-checkpoint mapping between the official PDFs (`cs144.github.io`,
+`assignments/checkN.pdf`) and this repository: what to modify, what to
+test, what applies unchanged, and what differs.
+
 Where you write your code
 -------------------------
 
