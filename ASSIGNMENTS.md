@@ -43,8 +43,23 @@ read the official PDF as your primary specification and work in Rust.
   `main` branch, commit early and often, and write messages that say what
   changed and why.
 - **The speed requirement.** ≥ 0.1 Gbit/s for the ByteStream and
-  Reassembler benchmarks. The speed tests here enforce the same threshold
-  (`cargo test --release ... -- --ignored`).
+  Reassembler benchmarks. The speed tests here enforce the same threshold,
+  but they are `#[ignore]`d and only meaningful when optimized, so run
+  them in release mode, selecting just the target you want:
+
+  ```bash
+  cargo test --release --test byte_stream_speed_test  -- --ignored  # checkpoint 0
+  cargo test --release --test reassembler_speed_test -- --ignored  # checkpoint 1
+  ```
+
+  `--test <name>` builds and runs only that integration target; the plain
+  `cargo test --release byte_stream_speed_test -- --ignored` form (no
+  `--test`) also works but compiles every test binary first. The
+  checkpoint-0 benchmark is self-contained, so you can run it as soon as
+  `ByteStream` is done — it never touches the `Reassembler`. Each run prints
+  Gbit/s for several read/pop sizes and fails below the 0.1 Gbit/s floor.
+  Only run a checkpoint's benchmark after implementing that checkpoint's
+  file; the others still contain stubs.
 - **Checkpoint 4** ("measuring the real world") — a measurement/writing
   assignment with **no code at all**. Follow the official PDF verbatim
   (ping/mtr for an hour on two interesting paths, then analyze the data in
@@ -73,8 +88,8 @@ read the official PDF as your primary specification and work in Rust.
 
 | Checkpoint | Official doc | You edit (★-marked) | Test until green | Writeup |
 |---|---|---|---|---|
-| 0 | `check0.pdf` §5 (webget), §6 (ByteStream) | `src/bin/webget.rs`, `src/byte_stream.rs` | `cargo test --no-fail-fast webget byte_stream no_skip` + speed test | `writeups/check0.md` |
-| 1 | `check1.pdf` (Reassembler) | `src/reassembler.rs` | `cargo test --no-fail-fast byte_stream reassembler no_skip` + reassembler speed test | `writeups/check1.md` |
+| 0 | `check0.pdf` §5 (webget), §6 (ByteStream) | `src/bin/webget.rs`, `src/byte_stream.rs` | `cargo test --no-fail-fast webget byte_stream no_skip`, then `cargo test --release --test byte_stream_speed_test -- --ignored` | `writeups/check0.md` |
+| 1 | `check1.pdf` (Reassembler) | `src/reassembler.rs` | `cargo test --no-fail-fast byte_stream reassembler no_skip`, then `cargo test --release --test reassembler_speed_test -- --ignored` | `writeups/check1.md` |
 | 2 | `check2.pdf` (Wrap32 + TCPReceiver) | `src/wrapping_integers.rs`, `src/tcp_receiver.rs` | `cargo test --no-fail-fast byte_stream reassembler wrapping recv no_skip` | `writeups/check2.md` |
 | 3 | `check3.pdf` (TCPSender) | `src/tcp_sender.rs` | `cargo test --no-fail-fast byte_stream reassembler wrapping recv send no_skip` | `writeups/check3.md` |
 | 4 | `check4.pdf` (measure real networks) | — (no code; ping/mtr + writeup) | — | write it into `writeups/check3.md` or a new file |
@@ -126,8 +141,11 @@ tests only fully pass on the `solution` branch or once you've finished 0–6.
   what `tests/reassembler_*.rs` verify — including the "capacity is an
   upper bound on unread bytes *plus* pending bytes" subtlety the PDF
   highlights.
-- Speed benchmark: same 0.1 Gbit/s threshold,
-  `cargo test --release reassembler_speed_test -- --ignored`.
+- Speed benchmark: same 0.1 Gbit/s threshold. Once `src/reassembler.rs`
+  is implemented, run
+  `cargo test --release --test reassembler_speed_test -- --ignored`
+  (the checkpoint-0 `byte_stream_speed_test` is a separate target and can
+  be run independently — see the speed bullet in §0).
 
 ### Checkpoint 2 (`check2.pdf`)
 
@@ -200,7 +218,10 @@ write it up. Independent of language and of this repository.
 4. `cargo fmt`, then `cargo clippy --workspace` and address anything real.
 5. Commit small and often, with messages that say what changed and why.
 6. When the checkpoint's test suite is green (including the release-mode
-   speed test for 0/1), fill in `writeups/checkN.md` and move on.
+   speed test for 0/1:
+   `cargo test --release --test byte_stream_speed_test -- --ignored` and
+   `cargo test --release --test reassembler_speed_test -- --ignored`), fill
+   in `writeups/checkN.md` and move on.
 
 ---
 
