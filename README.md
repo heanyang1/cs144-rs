@@ -1,6 +1,10 @@
 Stanford CS 144 Lab Assignments — Rust
 ======================================
 
+> Disclaimer:
+> 1. This repo only contain the skeleton code. I'll NEVER publish any solution online.
+> 2. This is a vibe-coded project, so there may be mistakes or leaked solutions. I'll try to finish the labs and fix them along the way.
+
 This is a Rust port of the official CS144 skeleton code
 (https://cs144.github.io/, C++), so you can complete the checkpoints in
 Rust with the same experience as the original assignments: checkpoints 0
@@ -212,3 +216,8 @@ Requirements
 Any reasonably recent stable Rust toolchain (`rustup` is the easiest way
 to install one; Rust 1.70+). No external crates are used — `cargo build`
 works offline.
+
+License
+-------
+
+MIT
