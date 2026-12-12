@@ -6,6 +6,8 @@
 //! Reassembler's output stream (in C++, `ReassemblerTestStep<T>` forwards
 //! them to `r.reader()`).
 
+#![allow(dead_code)]
+
 use imp::byte_stream::ByteStream;
 use imp::reassembler::Reassembler;
 

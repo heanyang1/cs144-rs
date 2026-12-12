@@ -1,5 +1,7 @@
 //! Port of `tests/network_interface_test_harness.hh`.
 
+#![allow(dead_code)]
+
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 

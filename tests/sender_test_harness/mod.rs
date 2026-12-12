@@ -4,6 +4,8 @@
 //! The harness owns a `SenderAndOutput` (a TCPSender plus the queue of
 //! messages it transmits). All steps execute against that pair.
 
+#![allow(dead_code)]
+
 use std::collections::VecDeque;
 use std::fmt::Write as _;
 

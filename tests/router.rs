@@ -224,6 +224,7 @@ impl Host {
     }
 }
 
+#[allow(dead_code)]
 struct Network {
     router: Router,
     segments: Vec<Arc<NetworkSegment>>,

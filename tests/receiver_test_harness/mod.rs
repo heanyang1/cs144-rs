@@ -7,11 +7,12 @@
 //! output stream (in C++, `DirectReassemblerTest`/`DirectByteStreamTest`
 //! forward them).
 
+#![allow(dead_code)]
+
 use imp::byte_stream::ByteStream;
 use imp::reassembler::Reassembler;
 use imp::tcp_receiver::TCPReceiver;
-use imp::util::helpers::pretty_print;
-use imp::util::tcp_messages::{TCPReceiverMessage, TCPSenderMessage};
+use imp::util::tcp_messages::TCPSenderMessage;
 use imp::wrapping_integers::Wrap32;
 
 use crate::byte_stream_test_harness::*;

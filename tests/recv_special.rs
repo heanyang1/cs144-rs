@@ -9,7 +9,6 @@ use byte_stream_test_harness::*;
 use imp::util::random::get_random_engine;
 use imp::wrapping_integers::Wrap32;
 use reassembler_test_harness::*;
-use reassembler_test_harness::*;
 use receiver_test_harness::*;
 
 #[test]
