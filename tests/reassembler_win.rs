@@ -44,7 +44,7 @@ fn reassembler_win() {
 
         for (off, sz) in seq_size {
             sr.execute(
-                &Insert::new(&d[off as usize..(off + sz) as usize], off)
+                &Insert::new(&d[off as usize..(off + sz) as usize], off as usize)
                     .is_last_status(off + sz == offset),
             );
         }

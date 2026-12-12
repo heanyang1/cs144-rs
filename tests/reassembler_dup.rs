@@ -65,7 +65,7 @@ fn reassembler_dup() {
 
             test.execute(&Insert::new(
                 &data[start_i as usize..end_i as usize],
-                start_i,
+                start_i as usize,
             ));
             test.execute(&BytesPushed(8));
             test.execute(&ReadAll::new(""));

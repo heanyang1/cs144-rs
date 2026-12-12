@@ -24,7 +24,9 @@ impl Reassembler {
     }
 
     /// Insert a new substring to be reassembled into a ByteStream.
-    ///   `first_index`: the index of the first byte of the substring
+    ///   `first_index`: the index of the first byte of the substring, as an
+    ///                  offset into the stream (a `usize`, like every other
+    ///                  buffer size in this port -- sequence numbers stay `u64`)
     ///   `data`: the substring itself
     ///   `is_last_substring`: this substring represents the end of the stream
     ///
@@ -43,7 +45,7 @@ impl Reassembler {
     /// earlier gaps get filled in).
     ///
     /// The Reassembler should close the stream after writing the last byte.
-    pub fn insert(&mut self, first_index: u64, data: Vec<u8>, is_last_substring: bool) {
+    pub fn insert(&mut self, first_index: usize, data: Vec<u8>, is_last_substring: bool) {
         debug!(
             "unimplemented insert({}, \"{}\", {}) called",
             first_index,

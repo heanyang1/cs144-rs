@@ -42,7 +42,7 @@ fn reassembler_seq() {
 
         for i in 0..100u64 {
             test.execute(&BytesPushed(4 * i));
-            test.execute(&Insert::new("abcd", 4 * i));
+            test.execute(&Insert::new("abcd", (4 * i) as usize));
             test.execute(&IsFinished(false));
 
             ss.extend_from_slice(b"abcd");
@@ -56,7 +56,7 @@ fn reassembler_seq() {
         let mut test = ReassemblerTestHarness::new("seq 4", 65000);
         for i in 0..100u64 {
             test.execute(&BytesPushed(4 * i));
-            test.execute(&Insert::new("abcd", 4 * i));
+            test.execute(&Insert::new("abcd", (4 * i) as usize));
             test.execute(&IsFinished(false));
 
             test.execute(&ReadAll::new("abcd"));

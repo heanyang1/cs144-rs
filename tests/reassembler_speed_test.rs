@@ -29,13 +29,13 @@ fn speed_test(
     let data: Vec<u8> = (0..num_chunks * chunk_size).map(|_| rd.byte()).collect();
 
     // Split the data into segments before writing
-    let mut split_data: VecDeque<(u64, Vec<u8>, bool)> = VecDeque::new();
+    let mut split_data: VecDeque<(usize, Vec<u8>, bool)> = VecDeque::new();
     let mut i = 0usize;
     while i < data.len() {
         let mut chunk_begin = (i + capacity - 1).min(data.len() - 1);
         loop {
             split_data.push_back((
-                chunk_begin as u64,
+                chunk_begin,
                 data[chunk_begin..(chunk_begin + chunk_size).min(data.len())].to_vec(),
                 chunk_begin + chunk_size >= data.len(),
             ));

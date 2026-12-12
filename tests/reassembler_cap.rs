@@ -194,11 +194,11 @@ fn reassembler_cap() {
         test.execute(&BytesPushed(0));
         test.execute(&BytesPending(1));
 
-        test.execute(&Insert::new("z", u64::MAX));
+        test.execute(&Insert::new("z", usize::MAX));
         test.execute(&BytesPushed(0));
         test.execute(&BytesPending(1));
 
-        test.execute(&Insert::new("xyz", u64::MAX - 1));
+        test.execute(&Insert::new("xyz", usize::MAX - 1));
         test.execute(&BytesPushed(0));
         test.execute(&BytesPending(1));
 
@@ -216,7 +216,7 @@ fn reassembler_cap() {
             4,
         );
         test.execute(&Insert::new("", 0));
-        test.execute(&Insert::new("a", u64::MAX - 1));
+        test.execute(&Insert::new("a", usize::MAX - 1));
         test.execute(&BytesPushed(0));
         test.execute(&BytesPending(0));
     }

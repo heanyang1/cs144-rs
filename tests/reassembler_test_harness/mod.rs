@@ -82,12 +82,12 @@ impl ReassemblerTestHarness {
 /// `Insert { "cat", 3 }.is_last()` in the C++ tests.
 pub struct Insert {
     data: Vec<u8>,
-    first_index: u64,
+    first_index: usize,
     is_last_substring: bool,
 }
 
 impl Insert {
-    pub fn new(data: impl Into<Vec<u8>>, first_index: u64) -> Insert {
+    pub fn new(data: impl Into<Vec<u8>>, first_index: usize) -> Insert {
         Insert {
             data: data.into(),
             first_index,
