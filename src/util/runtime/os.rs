@@ -142,7 +142,7 @@ pub type socklen_t = u32;
 // extern declarations (provided by the libc that std already links)
 // ---------------------------------------------------------------------------
 
-extern "C" {
+unsafe extern "C" {
     pub fn read(fd: RawFd, buf: *mut u8, count: usize) -> isize;
     pub fn write(fd: RawFd, buf: *const u8, count: usize) -> isize;
     pub fn close(fd: RawFd) -> i32;
