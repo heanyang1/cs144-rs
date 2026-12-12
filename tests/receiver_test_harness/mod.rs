@@ -92,7 +92,7 @@ pub struct TCPReceiverTestHarness {
 }
 
 impl TCPReceiverTestHarness {
-    pub fn new(test_name: &str, capacity: u64) -> TCPReceiverTestHarness {
+    pub fn new(test_name: &str, capacity: usize) -> TCPReceiverTestHarness {
         TCPReceiverTestHarness {
             harness: TestHarness::new(
                 test_name,

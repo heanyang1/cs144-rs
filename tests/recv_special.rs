@@ -159,7 +159,7 @@ fn recv_special() {
 
     // credit: Mustafa Bayramov
     {
-        let cap = 10u64;
+        let cap = 10usize;
         let isn: u32 = 23452;
         let mut test = TCPReceiverTestHarness::new("buffer full, keep pushing", cap);
         test.execute(&SegmentArrives::new().with_syn().with_seqno(isn));
@@ -194,7 +194,7 @@ fn recv_special() {
     }
 
     {
-        let cap = 10u64;
+        let cap = 10usize;
         let isn: u32 = 12345;
         let mut test = TCPReceiverTestHarness::new("missing first byte in the first segment", cap);
         test.execute(&SegmentArrives::new().with_syn().with_seqno(isn));
@@ -209,7 +209,7 @@ fn recv_special() {
     }
 
     {
-        let cap = 10u64;
+        let cap = 10usize;
         let isn: u32 = 123456;
         let mut test =
             TCPReceiverTestHarness::new("pushing bytes in reverse order in initial SYN", cap);
@@ -350,7 +350,7 @@ fn recv_special() {
 
     // credit for test: Danica Xiong
     {
-        let cap = 4u64;
+        let cap = 4usize;
         let isn: u32 = 23452;
         let mut test = TCPReceiverTestHarness::new("retransmission of FIN", cap);
         test.execute(&SegmentArrives::new().with_syn().with_seqno(isn));

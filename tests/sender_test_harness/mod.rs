@@ -557,7 +557,7 @@ pub struct ExpectMessage {
     rst: Option<bool>,
     seqno: Option<Wrap32>,
     data: Option<Vec<u8>>,
-    payload_size: Option<u64>,
+    payload_size: Option<usize>,
 }
 
 impl ExpectMessage {
@@ -599,7 +599,7 @@ impl ExpectMessage {
         self
     }
 
-    pub fn with_payload_size(mut self, size: u64) -> ExpectMessage {
+    pub fn with_payload_size(mut self, size: usize) -> ExpectMessage {
         self.payload_size = Some(size);
         self
     }
@@ -678,14 +678,14 @@ impl TestStep<SenderAndOutput> for ExpectMessage {
     }
     fn execute(&self, so: &mut SenderAndOutput) -> Result<(), TestFailure> {
         if let (Some(ps), Some(d)) = (self.payload_size, &self.data) {
-            if ps != d.len() as u64 {
+            if ps != d.len() {
                 panic!("inconsistent test: invalid ExpectMessage");
             }
         }
 
         let seg = so.expect_message()?;
 
-        if seg.payload.len() as u64 > TCPConfig::MAX_PAYLOAD_SIZE {
+        if seg.payload.len() > TCPConfig::MAX_PAYLOAD_SIZE {
             return Err(expectation(format!(
                 "sent a message with a {}-byte payload, which is longer than the maximum ({})",
                 seg.payload.len(),
@@ -733,7 +733,7 @@ impl TestStep<SenderAndOutput> for ExpectMessage {
             }
         }
         if let Some(ps) = self.payload_size {
-            if seg.payload.len() as u64 != ps {
+            if seg.payload.len() != ps {
                 return Err(message_expectation_violation(
                     &seg,
                     "payload size",

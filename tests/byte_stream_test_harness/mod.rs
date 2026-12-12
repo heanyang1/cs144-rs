@@ -14,7 +14,7 @@ pub struct ByteStreamTestHarness {
 }
 
 impl ByteStreamTestHarness {
-    pub fn new(test_name: &str, capacity: u64) -> ByteStreamTestHarness {
+    pub fn new(test_name: &str, capacity: usize) -> ByteStreamTestHarness {
         ByteStreamTestHarness {
             harness: TestHarness::new(
                 test_name,
@@ -52,7 +52,11 @@ fn expect_bool(name: &'static str, expected: bool, actual: bool) -> Result<(), T
     }
 }
 
-fn expect_u64(name: &'static str, expected: u64, actual: u64) -> Result<(), TestFailure> {
+fn expect_num<T: PartialEq + std::fmt::Display>(
+    name: &'static str,
+    expected: T,
+    actual: T,
+) -> Result<(), TestFailure> {
     if actual != expected {
         Err(expectation(format!(
             "should have had {name} = {expected}, but instead it was {actual}"
@@ -135,7 +139,7 @@ impl TestStep<ByteStream> for SetError {
 }
 
 /// Remove `len` bytes from the buffer.
-pub struct Pop(pub u64);
+pub struct Pop(pub usize);
 
 impl TestStep<ByteStream> for Pop {
     fn obj(&self) -> &'static str {
@@ -185,7 +189,7 @@ impl TestStep<ByteStream> for ReadAll {
     }
     fn execute(&self, bs: &mut ByteStream) -> Result<(), TestFailure> {
         let mut got = Vec::new();
-        read(bs, self.output.len() as u64, &mut got);
+        read(bs, self.output.len(), &mut got);
         if got != self.output {
             return Err(expectation(format!(
                 "should have read \"{}\", but found \"{}\"",
@@ -241,12 +245,12 @@ impl TestStep<ByteStream> for Peek {
                 return Err(expectation("peek() method returned empty string_view"));
             }
             got.extend_from_slice(&peeked);
-            Reader::pop(&mut local_copy, peeked.len() as u64);
+            Reader::pop(&mut local_copy, peeked.len());
             let bytes_buffered_after = Reader::bytes_buffered(&local_copy);
             if bytes_buffered <= bytes_buffered_after {
                 return Err(expectation("pop() method didn't decrease bytes_buffered()"));
             }
-            if bytes_buffered - bytes_buffered_after != peeked.len() as u64 {
+            if bytes_buffered - bytes_buffered_after != peeked.len() {
                 return Err(expectation(format!(
                     "pop({}) call didn't decrease bytes_buffered() by the correct amount (it decreased by {})",
                     peeked.len(),
@@ -380,7 +384,7 @@ impl TestStep<ByteStream> for BufferEmpty {
     }
 }
 
-pub struct AvailableCapacity(pub u64);
+pub struct AvailableCapacity(pub usize);
 
 impl TestStep<ByteStream> for AvailableCapacity {
     fn obj(&self) -> &'static str {
@@ -393,7 +397,7 @@ impl TestStep<ByteStream> for AvailableCapacity {
         format!("Writer expectation: available_capacity = {}", self.0)
     }
     fn execute(&self, bs: &mut ByteStream) -> Result<(), TestFailure> {
-        expect_u64("available_capacity", self.0, Writer::available_capacity(bs))
+        expect_num("available_capacity", self.0, Writer::available_capacity(bs))
     }
 }
 
@@ -410,7 +414,7 @@ impl TestStep<ByteStream> for BytesPushed {
         format!("Writer expectation: bytes_pushed = {}", self.0)
     }
     fn execute(&self, bs: &mut ByteStream) -> Result<(), TestFailure> {
-        expect_u64("bytes_pushed", self.0, Writer::bytes_pushed(bs))
+        expect_num("bytes_pushed", self.0, Writer::bytes_pushed(bs))
     }
 }
 
@@ -427,11 +431,11 @@ impl TestStep<ByteStream> for BytesPopped {
         format!("Reader expectation: bytes_popped = {}", self.0)
     }
     fn execute(&self, bs: &mut ByteStream) -> Result<(), TestFailure> {
-        expect_u64("bytes_popped", self.0, Reader::bytes_popped(bs))
+        expect_num("bytes_popped", self.0, Reader::bytes_popped(bs))
     }
 }
 
-pub struct BytesBuffered(pub u64);
+pub struct BytesBuffered(pub usize);
 
 impl TestStep<ByteStream> for BytesBuffered {
     fn obj(&self) -> &'static str {
@@ -444,6 +448,6 @@ impl TestStep<ByteStream> for BytesBuffered {
         format!("Reader expectation: bytes_buffered = {}", self.0)
     }
     fn execute(&self, bs: &mut ByteStream) -> Result<(), TestFailure> {
-        expect_u64("bytes_buffered", self.0, Reader::bytes_buffered(bs))
+        expect_num("bytes_buffered", self.0, Reader::bytes_buffered(bs))
     }
 }

@@ -57,8 +57,8 @@ impl IPv4Header {
     /// Protocol number for TCP.
     pub const PROTO_TCP: u8 = 6;
 
-    pub const fn serialized_length() -> u64 {
-        Self::LENGTH as u64
+    pub const fn serialized_length() -> usize {
+        Self::LENGTH as usize
     }
 }
 

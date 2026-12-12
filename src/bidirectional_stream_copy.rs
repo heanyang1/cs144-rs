@@ -95,7 +95,7 @@ impl<A: crate::util::runtime::tcp_imp_socket::DatagramAdapter> StreamSocket
     }
 }
 
-fn shared_byte_stream(capacity: u64) -> Arc<Mutex<ByteStream>> {
+fn shared_byte_stream(capacity: usize) -> Arc<Mutex<ByteStream>> {
     Arc::new(Mutex::new(ByteStream::new(capacity)))
 }
 
@@ -104,7 +104,7 @@ pub fn bidirectional_stream_copy<S: StreamSocket>(socket: S, peer_name: &str)
 where
     S: Send,
 {
-    const BUFFER_SIZE: u64 = 1_048_576;
+    const BUFFER_SIZE: usize = 1_048_576;
 
     let mut eventloop = EventLoop::new();
     let category = eventloop.add_category("stream copy");
@@ -135,7 +135,7 @@ where
                 let mut data = Vec::new();
                 {
                     let out = outbound.lock().unwrap();
-                    data.resize(out.available_capacity() as usize, 0);
+                    data.resize(out.available_capacity(), 0);
                 }
                 input.read(&mut data).ok();
                 {
@@ -205,7 +205,7 @@ where
                     if out.bytes_buffered() > 0 {
                         let peeked = out.peek().to_vec();
                         let written = socket.write(&peeked).unwrap_or(0);
-                        out.pop(written as u64);
+                        out.pop(written);
                     }
                     if out.is_finished() {
                         drop(out);
@@ -265,7 +265,7 @@ where
                 let mut data = Vec::new();
                 {
                     let inb = inbound.lock().unwrap();
-                    data.resize(inb.available_capacity() as usize, 0);
+                    data.resize(inb.available_capacity(), 0);
                 }
                 socket.read(&mut data).ok();
                 {
@@ -333,7 +333,7 @@ where
                 if inb.bytes_buffered() > 0 {
                     let peeked = inb.peek().to_vec();
                     let written = output.write(&peeked).unwrap_or(0);
-                    inb.pop(written as u64);
+                    inb.pop(written);
                 }
                 if inb.is_finished() {
                     let unclean = inb.has_error();

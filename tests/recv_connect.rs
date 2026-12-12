@@ -123,17 +123,17 @@ fn recv_connect() {
     }
 
     {
-        let mut test = TCPReceiverTestHarness::new("window size at max", u16::MAX as u64);
+        let mut test = TCPReceiverTestHarness::new("window size at max", u16::MAX as usize);
         test.execute(&ExpectWindow(u16::MAX));
     }
 
     {
-        let mut test = TCPReceiverTestHarness::new("window size at max+1", u16::MAX as u64 + 1);
+        let mut test = TCPReceiverTestHarness::new("window size at max+1", u16::MAX as usize + 1);
         test.execute(&ExpectWindow(u16::MAX));
     }
 
     {
-        let mut test = TCPReceiverTestHarness::new("window size at max+5", u16::MAX as u64 + 5);
+        let mut test = TCPReceiverTestHarness::new("window size at max+5", u16::MAX as usize + 5);
         test.execute(&ExpectWindow(u16::MAX));
     }
 

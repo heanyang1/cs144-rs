@@ -36,18 +36,18 @@ pub struct TCPConfig {
     /// Initial value of the retransmission timeout, in milliseconds.
     pub rt_timeout: u16,
     /// Receive capacity, in bytes.
-    pub recv_capacity: u64,
+    pub recv_capacity: usize,
     /// Sender capacity, in bytes.
-    pub send_capacity: u64,
+    pub send_capacity: usize,
     /// Initial sequence number.
     pub isn: Wrap32,
 }
 
 impl TCPConfig {
     /// Default capacity.
-    pub const DEFAULT_CAPACITY: u64 = 64000;
+    pub const DEFAULT_CAPACITY: usize = 64000;
     /// Conservative max payload size for real Internet.
-    pub const MAX_PAYLOAD_SIZE: u64 = 1000;
+    pub const MAX_PAYLOAD_SIZE: usize = 1000;
     /// Default re-transmit timeout is 1 second.
     pub const TIMEOUT_DFLT: u16 = 1000;
     /// Maximum re-transmit attempts before giving up.

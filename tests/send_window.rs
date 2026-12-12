@@ -77,7 +77,11 @@ fn send_window() {
             test.execute(&AckReceived(isn + 1).with_win(len as u16));
             test.execute(&ExpectNoSegment);
             test.execute(&Push::new(vec![b'a'; (2 * N_REPS) as usize]));
-            test.execute(&ExpectMessage::new().with_no_flags().with_payload_size(len));
+            test.execute(
+                &ExpectMessage::new()
+                    .with_no_flags()
+                    .with_payload_size(len as usize),
+            );
             test.execute(&ExpectNoSegment);
         }
     }

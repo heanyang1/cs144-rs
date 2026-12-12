@@ -55,7 +55,7 @@ impl Reassembler {
 
     /// How many bytes are stored in the Reassembler itself?
     /// This function is for testing only; don't add extra state to support it.
-    pub fn count_bytes_pending(&self) -> u64 {
+    pub fn count_bytes_pending(&self) -> usize {
         debug!("unimplemented count_bytes_pending() called");
         0 // Your code here.
     }

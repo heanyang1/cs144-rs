@@ -22,15 +22,16 @@ fn shuffle<T>(v: &mut [T], rd: &mut Random) {
 }
 
 fn do_test_1(cfg: &TCPConfig, rd: &mut Random) {
+    let max_payload_size = TCPConfig::MAX_PAYLOAD_SIZE as u64;
+    let recv_capacity = cfg.recv_capacity as u64;
     let rx_isn = Wrap32::new(rd.next() as u32);
     let mut test_1 =
         TCPReceiverTestHarness::new("non-overlapping out-of-order segments", cfg.recv_capacity);
     test_1.execute(&SegmentArrives::new().with_seqno(rx_isn).with_syn());
     let mut seq_size: Vec<(u64, u64)> = Vec::new();
     let mut datalen: u64 = 0;
-    while datalen < cfg.recv_capacity {
-        let size =
-            (1 + rd.modulo(TCPConfig::MAX_PAYLOAD_SIZE - 1)).min(cfg.recv_capacity - datalen);
+    while datalen < recv_capacity {
+        let size = (1 + rd.modulo(max_payload_size - 1)).min(recv_capacity - datalen);
         seq_size.push((datalen, size));
         datalen += size;
     }
@@ -63,16 +64,17 @@ fn do_test_1(cfg: &TCPConfig, rd: &mut Random) {
 }
 
 fn do_test_2(cfg: &TCPConfig, rd: &mut Random) {
+    let max_payload_size = TCPConfig::MAX_PAYLOAD_SIZE as u64;
+    let recv_capacity = cfg.recv_capacity as u64;
     let rx_isn = Wrap32::new(rd.next() as u32);
     let mut test_2 =
         TCPReceiverTestHarness::new("overlapping out-of-order segments", cfg.recv_capacity);
     test_2.execute(&SegmentArrives::new().with_seqno(rx_isn).with_syn());
     let mut seq_size: Vec<(u64, u64)> = Vec::new();
     let mut datalen: u64 = 0;
-    while datalen < cfg.recv_capacity {
-        let size =
-            (1 + rd.modulo(TCPConfig::MAX_PAYLOAD_SIZE - 1)).min(cfg.recv_capacity - datalen);
-        let rem = TCPConfig::MAX_PAYLOAD_SIZE - size;
+    while datalen < recv_capacity {
+        let size = (1 + rd.modulo(max_payload_size - 1)).min(recv_capacity - datalen);
+        let rem = max_payload_size - size;
         let offs: u64 = if rem == 0 {
             0
         } else if rem == 1 {
@@ -84,13 +86,13 @@ fn do_test_2(cfg: &TCPConfig, rd: &mut Random) {
                 .unwrap()
         };
 
-        if size + offs > TCPConfig::MAX_PAYLOAD_SIZE {
+        if size + offs > max_payload_size {
             panic!("test 2 internal error: bad payload size");
         }
         seq_size.push((datalen - offs, size + offs));
         datalen += size;
     }
-    if datalen > cfg.recv_capacity {
+    if datalen > recv_capacity {
         panic!("test 2 internal error: bad offset sequence");
     }
     shuffle(&mut seq_size, rd);

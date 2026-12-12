@@ -59,7 +59,7 @@ pub struct ReassemblerTestHarness {
 }
 
 impl ReassemblerTestHarness {
-    pub fn new(test_name: &str, capacity: u64) -> ReassemblerTestHarness {
+    pub fn new(test_name: &str, capacity: usize) -> ReassemblerTestHarness {
         ReassemblerTestHarness {
             harness: TestHarness::new(
                 test_name,
@@ -134,7 +134,7 @@ impl TestStep<Reassembler> for Insert {
 }
 
 /// `BytesPending( 2 )` in the C++ tests.
-pub struct BytesPending(pub u64);
+pub struct BytesPending(pub usize);
 
 impl TestStep<Reassembler> for BytesPending {
     fn obj(&self) -> &'static str {

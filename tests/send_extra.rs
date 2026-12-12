@@ -303,15 +303,15 @@ fn send_extra() {
         test.execute(&ExpectSeqnosInFlight(0));
         test.execute(&Push::new(bigstring.clone()));
 
-        let min_len = (bigstring.len() as u64).min(window_size);
-        let mut i: u64 = 0;
+        let min_len = bigstring.len().min(window_size as usize);
+        let mut i: usize = 0;
         while i + TCPConfig::MAX_PAYLOAD_SIZE < min_len {
             let expected_size = TCPConfig::MAX_PAYLOAD_SIZE.min(min_len - i);
             test.execute(
                 &ExpectMessage::new()
                     .with_no_flags()
                     .with_payload_size(expected_size)
-                    .with_data(&bigstring[i as usize..(i + expected_size) as usize])
+                    .with_data(&bigstring[i..i + expected_size])
                     .with_seqno(isn + 1 + i as u32),
             );
             i += TCPConfig::MAX_PAYLOAD_SIZE;
@@ -536,7 +536,9 @@ fn send_extra() {
                 .with_fin(true),
         );
         test.execute(&ExpectSeqno(isn + 2 + TCPConfig::MAX_PAYLOAD_SIZE as u32));
-        test.execute(&ExpectSeqnosInFlight(1 + TCPConfig::MAX_PAYLOAD_SIZE));
+        test.execute(&ExpectSeqnosInFlight(
+            1 + TCPConfig::MAX_PAYLOAD_SIZE as u64,
+        ));
         test.execute(&AckReceived(isn + 2 + TCPConfig::MAX_PAYLOAD_SIZE as u32));
         test.execute(&ExpectSeqno(isn + 2 + TCPConfig::MAX_PAYLOAD_SIZE as u32));
         test.execute(&ExpectSeqnosInFlight(0));
@@ -834,13 +836,13 @@ fn send_extra() {
         test.execute(&ExpectSeqno(isn + 1));
         test.execute(&ExpectSeqnosInFlight(0));
         test.execute(&Push::new(bigstring.clone()).with_close());
-        let mut i: u64 = 0;
-        while i + TCPConfig::MAX_PAYLOAD_SIZE < bigstring.len() as u64 {
+        let mut i: usize = 0;
+        while i + TCPConfig::MAX_PAYLOAD_SIZE < bigstring.len() {
             test.execute(
                 &ExpectMessage::new()
                     .with_no_flags()
                     .with_payload_size(TCPConfig::MAX_PAYLOAD_SIZE)
-                    .with_data(&bigstring[i as usize..(i + TCPConfig::MAX_PAYLOAD_SIZE) as usize])
+                    .with_data(&bigstring[i..i + TCPConfig::MAX_PAYLOAD_SIZE])
                     .with_seqno(isn + 1 + i as u32),
             );
             i += TCPConfig::MAX_PAYLOAD_SIZE;
@@ -848,8 +850,8 @@ fn send_extra() {
         test.execute(
             &ExpectMessage::new()
                 .with_fin(true)
-                .with_payload_size(bigstring.len() as u64 - i)
-                .with_data(&bigstring[i as usize..])
+                .with_payload_size(bigstring.len() - i)
+                .with_data(&bigstring[i..])
                 .with_seqno(isn + 1 + i as u32),
         );
         test.execute(&ExpectNoSegment);
@@ -1086,13 +1088,13 @@ fn send_extra() {
         test.execute(&ExpectSeqno(isn + 1));
         test.execute(&ExpectSeqnosInFlight(0));
         test.execute(&Push::new(bigstring.clone()).with_close());
-        let mut i: u64 = 0;
-        while i + TCPConfig::MAX_PAYLOAD_SIZE < window_size {
+        let mut i: usize = 0;
+        while i + TCPConfig::MAX_PAYLOAD_SIZE < window_size as usize {
             test.execute(
                 &ExpectMessage::new()
                     .with_no_flags()
                     .with_payload_size(TCPConfig::MAX_PAYLOAD_SIZE)
-                    .with_data(&bigstring[i as usize..(i + TCPConfig::MAX_PAYLOAD_SIZE) as usize])
+                    .with_data(&bigstring[i..i + TCPConfig::MAX_PAYLOAD_SIZE])
                     .with_seqno(isn + 1 + i as u32),
             );
             i += TCPConfig::MAX_PAYLOAD_SIZE;
@@ -1100,8 +1102,8 @@ fn send_extra() {
 
         test.execute(
             &ExpectMessage::new()
-                .with_payload_size(window_size - i)
-                .with_data(&bigstring[i as usize..(i + 999) as usize])
+                .with_payload_size(window_size as usize - i)
+                .with_data(&bigstring[i..i + 999])
                 .with_no_flags(),
         );
         test.execute(&ExpectSeqnosInFlight(window_size));

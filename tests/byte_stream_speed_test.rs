@@ -20,7 +20,7 @@ use imp::util::random::Random;
 fn speed_test(
     debug_output: &mut dyn Write,
     input_len: usize,
-    capacity: u64,
+    capacity: usize,
     random_seed: u64,
     write_size: usize,
     read_size: usize,
@@ -41,7 +41,7 @@ fn speed_test(
             if !Writer::is_closed(&bs) {
                 Writer::close(&mut bs);
             }
-        } else if split_data.front().unwrap().len() <= Writer::available_capacity(&bs) as usize {
+        } else if split_data.front().unwrap().len() <= Writer::available_capacity(&bs) {
             let chunk = split_data.pop_front().unwrap();
             Writer::push(&mut bs, chunk);
         }
@@ -52,7 +52,7 @@ fn speed_test(
             }
             let peek_len = Reader::peek(&bs).len().min(read_size);
             output_data.extend_from_slice(&Reader::peek(&bs)[..peek_len]);
-            Reader::pop(&mut bs, peek_len as u64);
+            Reader::pop(&mut bs, peek_len);
         }
     }
 

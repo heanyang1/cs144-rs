@@ -20,7 +20,7 @@ fn speed_test(
     num_chunks: usize,
     chunk_size: usize,
     overlap: usize,
-    capacity: u64,
+    capacity: usize,
     random_seed: u64,
     scenario: &str,
 ) -> f64 {
@@ -32,7 +32,7 @@ fn speed_test(
     let mut split_data: VecDeque<(u64, Vec<u8>, bool)> = VecDeque::new();
     let mut i = 0usize;
     while i < data.len() {
-        let mut chunk_begin = (i + capacity as usize - 1).min(data.len() - 1);
+        let mut chunk_begin = (i + capacity - 1).min(data.len() - 1);
         loop {
             split_data.push_back((
                 chunk_begin as u64,
@@ -50,7 +50,7 @@ fn speed_test(
                 break;
             }
         }
-        i += capacity as usize;
+        i += capacity;
     }
 
     let mut reassembler = Reassembler::new(ByteStream::new(capacity));
@@ -64,7 +64,7 @@ fn speed_test(
         while Reader::bytes_buffered(reassembler.reader()) > 0 {
             let peeked_len = Reader::peek(reassembler.reader()).len();
             output_data.extend_from_slice(&Reader::peek(reassembler.reader())[..peeked_len]);
-            Reader::pop(reassembler.stream_mut(), peeked_len as u64);
+            Reader::pop(reassembler.stream_mut(), peeked_len);
         }
     }
 
@@ -78,7 +78,7 @@ fn speed_test(
         panic!("Mismatch between data written and read");
     }
 
-    let bytes_per_second = (num_chunks * capacity as usize) as f64 / test_duration;
+    let bytes_per_second = (num_chunks * capacity) as f64 / test_duration;
     let bits_per_second = 8.0 * bytes_per_second;
     let gigabits_per_second = bits_per_second / 1e9;
 

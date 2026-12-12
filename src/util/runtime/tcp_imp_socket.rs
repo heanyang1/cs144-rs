@@ -162,7 +162,7 @@ impl<A: DatagramAdapter> TcpThreadState<A> {
                     let capacity = {
                         let mut tcp_guard = tcp.lock().unwrap();
                         match tcp_guard.as_mut() {
-                            Some(t) => t.outbound_writer().available_capacity() as usize,
+                            Some(t) => t.outbound_writer().available_capacity(),
                             None => 0,
                         }
                     };
@@ -264,7 +264,7 @@ impl<A: DatagramAdapter> TcpThreadState<A> {
                         if inbound.bytes_buffered() > 0 {
                             let peeked = inbound.peek().to_vec();
                             let bytes_written = thread_data.write(&peeked).unwrap_or(0);
-                            inbound.pop(bytes_written as u64);
+                            inbound.pop(bytes_written);
                         }
 
                         let finished = inbound.is_finished() || inbound.has_error();

@@ -25,8 +25,10 @@ fn reassembler_win() {
 
     // overlapping segments
     for rep_no in 0..NREPS {
-        let mut sr =
-            ReassemblerTestHarness::new(&format!("win test {rep_no}"), NSEGS * MAX_SEG_LEN);
+        let mut sr = ReassemblerTestHarness::new(
+            &format!("win test {rep_no}"),
+            (NSEGS * MAX_SEG_LEN) as usize,
+        );
 
         let mut seq_size: Vec<(u64, u64)> = Vec::new();
         let mut offset: u64 = 0;

@@ -29,10 +29,17 @@ use crate::util::helpers::pretty_print;
 /// pushed at a time. Writers should only push when `available_capacity()`
 /// allows it, and any excess bytes are discarded. The stream keeps a count
 /// of how many bytes have been pushed and popped in total.
+///
+/// Types: anything that bounds a buffer (`capacity`, `available_capacity()`,
+/// `bytes_buffered()`, the `len` passed to `pop()`) is a `usize`, i.e. a
+/// memory size. The cumulative counters `bytes_pushed()` / `bytes_popped()`
+/// are `u64` on purpose: they are *positions in the byte stream* -- the same
+/// space as an absolute sequence number (see `Wrap32`) -- not buffer sizes,
+/// and checkpoints 3+ feed them straight into sequence-number arithmetic.
 #[derive(Clone)]
 #[allow(dead_code)] // `capacity` stays "unread" until you use it in your implementation
 pub struct ByteStream {
-    capacity: u64,
+    capacity: usize,
     error: bool,
     // ▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼▼
     //
@@ -43,7 +50,7 @@ pub struct ByteStream {
 
 impl ByteStream {
     /// Construct a `ByteStream` with a capacity of `capacity` bytes.
-    pub fn new(capacity: u64) -> ByteStream {
+    pub fn new(capacity: usize) -> ByteStream {
         ByteStream {
             capacity,
             error: false,
@@ -76,7 +83,7 @@ pub trait Writer {
     fn is_closed(&self) -> bool;
 
     /// How many bytes can be pushed to the stream right now?
-    fn available_capacity(&self) -> u64;
+    fn available_capacity(&self) -> usize;
 
     /// Total number of bytes cumulatively pushed to the stream.
     fn bytes_pushed(&self) -> u64;
@@ -94,13 +101,13 @@ pub trait Reader {
     fn peek(&self) -> &[u8];
 
     /// Remove `len` bytes from the buffer.
-    fn pop(&mut self, len: u64);
+    fn pop(&mut self, len: usize);
 
     /// Is the stream finished (closed and fully popped)?
     fn is_finished(&self) -> bool;
 
     /// Number of bytes currently buffered (pushed and not popped).
-    fn bytes_buffered(&self) -> u64;
+    fn bytes_buffered(&self) -> usize;
 
     /// Total number of bytes cumulatively popped from stream.
     fn bytes_popped(&self) -> u64;
@@ -135,7 +142,7 @@ impl Writer for ByteStream {
     }
 
     /// How many bytes can be pushed to the stream right now?
-    fn available_capacity(&self) -> u64 {
+    fn available_capacity(&self) -> usize {
         debug!("Writer::available_capacity() not yet implemented");
         0 // Your code here.
     }
@@ -162,7 +169,7 @@ impl Reader for ByteStream {
     }
 
     /// Remove `len` bytes from the buffer.
-    fn pop(&mut self, len: u64) {
+    fn pop(&mut self, len: usize) {
         debug!("Reader::pop({len}) not yet implemented");
         // ★ Your code here.
     }
@@ -174,7 +181,7 @@ impl Reader for ByteStream {
     }
 
     /// Number of bytes currently buffered (pushed and not popped).
-    fn bytes_buffered(&self) -> u64 {
+    fn bytes_buffered(&self) -> usize {
         debug!("Reader::bytes_buffered() not yet implemented");
         0 // Your code here.
     }

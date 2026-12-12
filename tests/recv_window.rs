@@ -13,7 +13,7 @@ use receiver_test_harness::*;
 #[test]
 fn recv_window() {
     {
-        let cap = 4000u64;
+        let cap = 4000usize;
         let isn: u32 = 23452;
         let mut test = TCPReceiverTestHarness::new("window size decreases appropriately", cap);
         test.execute(&SegmentArrives::new().with_syn().with_seqno(isn));
@@ -31,7 +31,7 @@ fn recv_window() {
     }
 
     {
-        let cap = 4000u64;
+        let cap = 4000usize;
         let isn: u32 = 23452;
         let mut test = TCPReceiverTestHarness::new("window size expands after pop", cap);
         test.execute(&SegmentArrives::new().with_syn().with_seqno(isn));
@@ -46,7 +46,7 @@ fn recv_window() {
     }
 
     {
-        let cap = 2u64;
+        let cap = 2usize;
         let isn: u32 = 23452;
         let mut test = TCPReceiverTestHarness::new("arriving segment with high seqno", cap);
         test.execute(&SegmentArrives::new().with_syn().with_seqno(isn));
@@ -61,7 +61,7 @@ fn recv_window() {
     }
 
     {
-        let cap = 4u64;
+        let cap = 4usize;
         let isn: u32 = 294058;
         let mut test = TCPReceiverTestHarness::new("arriving segment with low seqno", cap);
         test.execute(&SegmentArrives::new().with_syn().with_seqno(isn));
@@ -75,7 +75,7 @@ fn recv_window() {
     }
 
     {
-        let cap = 4u64;
+        let cap = 4usize;
         let isn: u32 = 23452;
         let mut test = TCPReceiverTestHarness::new("segment overflowing window on left side", cap);
         test.execute(&SegmentArrives::new().with_syn().with_seqno(isn));
@@ -85,7 +85,7 @@ fn recv_window() {
     }
 
     {
-        let cap = 4u64;
+        let cap = 4usize;
         let isn: u32 = 23452;
         let mut test = TCPReceiverTestHarness::new("segment matching window", cap);
         test.execute(&SegmentArrives::new().with_syn().with_seqno(isn));
@@ -96,7 +96,7 @@ fn recv_window() {
 
     // credit for test: Jared Wasserman + Anonymous
     {
-        let cap = 4u64;
+        let cap = 4usize;
         let isn: u32 = 23452;
         let mut test =
             TCPReceiverTestHarness::new("byte with invalid stream index should be ignored", cap);

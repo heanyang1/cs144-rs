@@ -87,7 +87,8 @@ fn recv_transmit() {
     {
         let max_block_size: u64 = 10;
         let n_rounds: u64 = 100;
-        let mut test = TCPReceiverTestHarness::new("transmit 5", max_block_size * n_rounds);
+        let mut test =
+            TCPReceiverTestHarness::new("transmit 5", (max_block_size * n_rounds) as usize);
         let isn: u32 = 238;
         let mut bytes_sent: u64 = 0;
         test.execute(&SegmentArrives::new().with_syn().with_seqno(isn));

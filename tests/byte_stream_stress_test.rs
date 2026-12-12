@@ -6,7 +6,7 @@ mod common;
 use byte_stream_test_harness::*;
 use imp::util::random::Random;
 
-fn stress_test(input_len: u64, capacity: u64, random_seed: u64) {
+fn stress_test(input_len: u64, capacity: usize, random_seed: u64) {
     let mut rd = Random::with_seed(random_seed);
 
     let data: Vec<u8> = (0..input_len).map(|_| rd.byte()).collect();
@@ -21,13 +21,13 @@ fn stress_test(input_len: u64, capacity: u64, random_seed: u64) {
 
     let mut expected_bytes_pushed: u64 = 0;
     let mut expected_bytes_popped: u64 = 0;
-    let mut expected_available_capacity: u64 = capacity;
+    let mut expected_available_capacity: usize = capacity;
     while expected_bytes_pushed < data.len() as u64 || expected_bytes_popped < data.len() as u64 {
         bs.execute(&BytesPushed(expected_bytes_pushed));
         bs.execute(&BytesPopped(expected_bytes_popped));
         bs.execute(&AvailableCapacity(expected_available_capacity));
         bs.execute(&BytesBuffered(
-            expected_bytes_pushed - expected_bytes_popped,
+            (expected_bytes_pushed - expected_bytes_popped) as usize,
         ));
 
         // write something
@@ -36,9 +36,9 @@ fn stress_test(input_len: u64, capacity: u64, random_seed: u64) {
             &data
                 [expected_bytes_pushed as usize..(expected_bytes_pushed + amount_to_push) as usize],
         ));
-        let written = amount_to_push.min(expected_available_capacity);
+        let written = amount_to_push.min(expected_available_capacity as u64);
         expected_bytes_pushed += written;
-        expected_available_capacity -= written;
+        expected_available_capacity -= written as usize;
 
         bs.execute(&BytesPushed(expected_bytes_pushed));
         bs.execute(&AvailableCapacity(expected_available_capacity));
@@ -62,9 +62,9 @@ fn stress_test(input_len: u64, capacity: u64, random_seed: u64) {
 
         let amount_to_pop = rd.range(0, peek_size as u64);
 
-        bs.execute(&Pop(amount_to_pop));
+        bs.execute(&Pop(amount_to_pop as usize));
         expected_bytes_popped += amount_to_pop;
-        expected_available_capacity += amount_to_pop;
+        expected_available_capacity += amount_to_pop as usize;
         bs.execute(&BytesPopped(expected_bytes_popped));
     }
 
